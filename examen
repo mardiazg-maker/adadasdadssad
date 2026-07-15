@@ -1,1 +1,188 @@
-dasdasdsdasdasdsada
+def leer_opcion():
+    opcion_valida = False
+    opcion = 0
+    while not opcion_valida:
+        print("========== MENU PRINCIPAL ==========")
+        print("1. Stock de Notebook por codigo")
+        print("2. Busqueda de Notebooks por rango de precio")
+        print("3. Actualizar precio de un Notebook")
+        print("4. Agregar nuevo Notebook")
+        print("5. Eliminar Notebook")
+        print("6. Salir del programa")
+        print("====================================")
+        try:
+            opcion = int(input("Ingrese opcion: "))
+            if opcion >= 1 and opcion <= 6:
+                opcion_valida = True
+            else:
+                print("Error, la opcion ingresada no es valida. Por favor, ingrese un numero entre 1 y 6.")
+        except ValueError:
+            print("Error, la opcion ingresada no es valida. Por favor, ingrese un numero entre 1 y 6.")
+    return opcion
+
+def detalle_notebook(codigo, notebooks, bodega):
+    codigo = codigo.upper()
+    if codigo in notebooks:
+        datos_nb = notebooks[codigo]
+        datos_bod = bodega[codigo]
+        print(f"Modelo: {datos_nb[0]}, Precio: {datos_bod[0]}, Stock disponible: {datos_bod[1]}")
+    else:
+        print("El codigo no fue encontrado.")
+
+def busqueda_precio(precio_min, precio_max, bodega, notebooks):
+    encontrados = False
+    for codigo in bodega:
+        precio = bodega[codigo][0]
+        stock = bodega[codigo][1]
+        if precio >= precio_min and precio <= precio_max and stock > 0:
+            modelo = notebooks[codigo][0]
+            print(f"Codigo: {codigo}, Modelo: {modelo}, Precio: {precio}, Stock: {stock}")
+            encontrados = True
+    if not encontrados:
+        print("No se encontraron notebooks disponibles en el rango de precio ingresado.")
+
+def buscar_codigo(codigo, diccionario):
+    existe = False
+    for c in diccionario:
+        if c.upper() == codigo.upper():
+            existe = True
+    return existe
+
+def actualizar_precio(codigo, nuevo_precio, bodega):
+    if buscar_codigo(codigo, bodega):
+        bodega[codigo.upper()][0] = nuevo_precio
+        return True
+    else:
+        return False
+
+def validar_texto(texto):
+    if texto.strip() == "":
+        return False
+    return True
+
+def validar_num_positivo(numero):
+    if str(numero).strip() == "":
+        return False
+    try:
+        if int(numero) > 0:
+            return True
+        return False
+    except ValueError:
+        return False
+
+def validar_num_cero_o_mas(numero):
+    if str(numero).strip() == "":
+        return False
+    try:
+        if int(numero) >= 0:
+            return True
+        return False
+    except ValueError:
+        return False
+
+def agregar_notebook(codigo, modelo, ram, disco, marca_grafica, grafica, dimension, precio, stock, notebooks, bodega):
+    notebooks[codigo.upper()] = [modelo, ram, disco, marca_grafica, grafica, dimension]
+    bodega[codigo.upper()] = [precio, stock]
+    return True
+
+def eliminar_notebook(codigo, notebooks, bodega):
+    if buscar_codigo(codigo, notebooks):
+        del notebooks[codigo.upper()]
+        del bodega[codigo.upper()]
+        return True
+    else:
+        return False
+
+notebooks = {
+    'PC1': ['Asus Rog Zephyrus', '16gb ram ddr5', '1tb disco', 'NVIDIA', 'rtx 4060', 14],
+    'PC2': ['Lenovo Legion 5', '16gb ram ddr4', '512gb disco', 'NVIDIA', 'rtx 3060', 15.6],
+    'PC3': ['Hp Victus', '8gb ram ddr4', '256gb disco', 'NVIDIA', 'rtx 3050', 15.6],
+    'PC4': ['Acer Nitro 5', '16gb ram ddr4', '1tb disco', 'NVIDIA', 'rtx 3050ti', 14],
+    'PC5': ['Asus Tuf Gaming', '16gb ram ddr4', '512gb disco', 'NVIDIA', 'rtx 3050ti', 15.6],
+    'PC6': ['Asus Rog Strix', '32gb ram ddr5', '1tb disco', 'NVIDIA', 'rtx 4070', 15.6]
+}
+
+bodega = {
+    'PC1': [1899990, 8],
+    'PC2': [699990, 15],
+    'PC3': [599990, 12],
+    'PC4': [599990, 6],
+    'PC5': [699990, 10],
+    'PC6': [1499990, 3]
+}
+
+opcion = 0
+while opcion != 6:
+    opcion = leer_opcion()
+
+    if opcion == 1:
+        codigo_buscar = input("Ingrese el codigo del notebook a buscar su stock: ")
+        if validar_texto(codigo_buscar):
+            detalle_notebook(codigo_buscar, notebooks, bodega)
+        else:
+            print("El codigo no puede estar vacio.")
+
+    elif opcion == 2:
+        valores_validos = False
+        while not valores_validos:
+            try:
+                p_min = float(input("Ingrese precio minimo: "))
+                p_max = float(input("Ingrese precio maximo: "))
+                if p_min >= 0 and p_min <= p_max:
+                    busqueda_precio(p_min, p_max, bodega, notebooks)
+                    valores_validos = True
+                else:
+                    print("Error, los valores ingresados no son validos. Por favor, ingrese numeros validos.")
+            except ValueError:
+                print("Error, los valores ingresados no son validos. Por favor, ingrese numeros validos.")
+
+    elif opcion == 3:
+        continuar = "s"
+        while continuar.lower() == "s":
+            cod_act = input("Ingrese codigo del notebook: ")
+            precio_nuevo = input("Ingrese nuevo precio: ")
+            if validar_num_positivo(precio_nuevo):
+                if actualizar_precio(cod_act, int(precio_nuevo), bodega):
+                    print("Precio actualizado")
+                else:
+                    print("El codigo no existe")
+            else:
+                print("Precio no valido")
+            
+            continuar = input("¿Desea actualizar otro precio (s/n)?: ")
+
+    elif opcion == 4:
+        cod_nuevo = input("Ingrese codigo del notebook: ")
+        if not validar_texto(cod_nuevo) or buscar_codigo(cod_nuevo, notebooks):
+            print("El codigo ya existe o es invalido.")
+        else:
+            mod = input("Ingrese modelo: ")
+            ram = input("Ingrese ram: ")
+            disco = input("Ingrese disco: ")
+            m_grafica = input("Ingrese la marca de la grafica: ")
+            grafica = input("Ingrese la grafica: ")
+            dim = input("Ingrese la dimension de la pantalla: ")
+            prec = input("Ingrese precio: ")
+            stk = input("Ingrese stock: ")
+
+            if validar_texto(mod) and validar_texto(ram) and validar_texto(disco) and validar_texto(m_grafica) and validar_texto(grafica) and validar_num_cero_o_mas(dim) and validar_num_positivo(prec) and validar_num_cero_o_mas(stk):
+                agregar_notebook(cod_nuevo, mod, ram, disco, m_grafica, grafica, int(dim), int(prec), int(stk), notebooks, bodega)
+                print("Notebook agregado")
+            else:
+                print("Algunos datos no cumplen las restricciones, no se registra el notebook.")
+
+    elif opcion == 5:
+        cod_eliminar = input("Ingrese el codigo del notebook que desea eliminar: ")
+        if buscar_codigo(cod_eliminar, notebooks):
+            confirmacion = input("¿Esta seguro que desea eliminar este notebook? (s/n): ")
+            if confirmacion.lower() == 's':
+                if eliminar_notebook(cod_eliminar, notebooks, bodega):
+                    print("Notebook eliminado")
+                else:
+                    print("El codigo no existe")
+        else:
+            print("El codigo no existe")
+
+    elif opcion == 6:
+        print("Muchas gracias por usar el programa.")
+
